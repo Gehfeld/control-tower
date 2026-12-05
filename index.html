@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Control Tower – magazyn</title>
+<script>
+  // Telefon -> widok mobilny (m.html). Dopisz ?tv do adresu, żeby wymusić widok TV.
+  if (!/[?&]tv\b/.test(location.search) && window.matchMedia && matchMedia('(max-width: 820px) and (pointer: coarse)').matches) location.replace('m.html');
+</script>
 <style>
   :root { --navy:#1F3864; --grid:#DDE2EA; --bg:#F4F6FA; --ink:#1b1f2a; --mute:#6b7280;
           --gS:#22A559; --mS:#E09A00; --bS:#E0393E; --nS:#8A94A6;
