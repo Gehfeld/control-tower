@@ -53,7 +53,7 @@
   <span id="clock"></span>
 </header>
 <main id="app"></main>
-<footer>Buźka: uśmiech ≥ 100% normy · neutralna 90–99% · smutna &lt; 90%. Żółte = dane z systemu (7× dziennie), zielone = headcount z Excela. Strona odświeża się sama co 2 minuty.</footer>
+<footer>Buźka: zielona uśmiechnięta = norma osiągnięta · żółta pośrednia = blisko normy (retail 230–244, web 90–99%) · czerwona smutna = poniżej. Żółte = dane z systemu (7× dziennie), zielone = headcount z Excela. Strona odświeża się sama co 2 minuty.</footer>
 <div id="err"></div>
 <script>
 (function () {
@@ -67,7 +67,7 @@
     if (typeof v === 'number') { var p = v.toFixed(dec).split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (p[1] ? ',' + p[1] : ''); }
     return esc(v);
   }
-  function state(v, n) { if (typeof v !== 'number' || v <= 0 || !n) return 'na'; var r = v / n; return r >= 1 ? 'good' : r >= 0.9 ? 'mid' : 'bad'; }
+  function state(v, n, lo) { if (typeof v !== 'number' || v <= 0 || !n) return 'na'; return v >= n ? 'good' : v >= lo ? 'mid' : 'bad'; }
   function face(s, cls, bg) {
     var mouth = s === 'good' ? 'M30 62 Q50 82 70 62' : s === 'bad' ? 'M30 74 Q50 56 70 74' : 'M33 68 L67 68';
     return '<svg class="' + cls + '" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="' + (bg || COL[s]) + '"/><circle cx="35" cy="40" r="6.5" fill="#fff"/><circle cx="65" cy="40" r="6.5" fill="#fff"/><path d="' + mouth + '" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></svg>';
@@ -82,12 +82,12 @@
   function render(data) {
     var norms = data.norms || [], html = '';
     (data.secs || []).forEach(function (sec, si) {
-      var hdr = sec.hdr || [], n = hdr.length, cur = nowCol(hdr), norm = norms[si] || 0, rows = sec.rows || [];
+      var hdr = sec.hdr || [], n = hdr.length, cur = nowCol(hdr), norm = norms[si] || 0, rows = sec.rows || [], lo = /retail/i.test(sec.name) ? 230 : norm * 0.9;
       var prodRow = null, avg = '';
       rows.forEach(function (r) { if (String(r[0]).toLowerCase().indexOf('prod') === 0) prodRow = r; if (typeof r[n] === 'number' && r[n] > 0) avg = r[n]; });
       var lastV = '', lastI = -1;
       if (prodRow) for (var j = 1; j < n; j++) { var x = prodRow[j]; if (typeof x === 'number' && x > 0) { lastV = x; lastI = j - 1; } }
-      var S = state(lastV, norm), unit = /pcs|szt/i.test(prodRow ? prodRow[0] : '') ? 'szt./os./h' : 'zlec./os./h';
+      var S = state(lastV, norm, lo), unit = /pcs|szt/i.test(prodRow ? prodRow[0] : '') ? 'szt./os./h' : 'zlec./os./h';
       html += '<section class="s ' + S + '"><div class="st">' + face(S, 'face', 'rgba(255,255,255,.22)') +
         '<div class="n">' + esc(sec.name) + '</div>' +
         '<div class="v">' + (lastV !== '' ? fmt(lastV, 1) : '–') + ' / ' + fmt(norm, 0) + '</div>' +
@@ -104,7 +104,7 @@
           var v = r[j], col = j - 1, c = [], inner = fmt(v, cls === 'prod' ? 1 : 0);
           if (col === 0) c.push('bk');
           else if (AUTO[low] && v !== '' && v !== null) c.push('auto');
-          if (cls === 'prod' && col > 0 && typeof v === 'number' && v > 0 && norm) { var q = state(v, norm); c.push(q); inner = face(q, 'mf') + inner; }
+          if (cls === 'prod' && col > 0 && typeof v === 'number' && v > 0 && norm) { var q = state(v, norm, lo); c.push(q); inner = face(q, 'mf') + inner; }
           if (col === cur) c.push('now');
           html += '<td class="' + c.join(' ') + '">' + inner + '</td>';
         }
