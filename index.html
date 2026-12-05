@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Control Tower – magazyn</title>
+<style>
+  :root { --navy:#1F3864; --head:#D9E1F2; --grid:#C9CED8; --auto:#FFF3B0; --input:#E2EFDA; --good:#C6EFCE; --goodT:#006100; --bad:#FFC7CE; --badT:#9C0006; --bg:#F4F6FA; --ink:#1b1f2a; --mute:#6b7280; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 14px 2vw 6px; }
+  h1 { margin: 0; font-size: clamp(22px, 2.4vw, 44px); color: var(--navy); letter-spacing: .5px; }
+  #stamp { font-size: clamp(13px, 1.1vw, 20px); color: var(--mute); }
+  #stamp.stale { color: var(--badT); font-weight: 600; }
+  #norms { margin-left: auto; font-size: clamp(12px, 1vw, 18px); color: var(--mute); }
+  main { padding: 0 2vw 2vh; }
+  .sec { margin: 10px 0 14px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: #fff; table-layout: fixed; min-width: 760px; }
+  caption { text-align: left; background: var(--navy); color: #fff; font-weight: 700; font-size: clamp(16px, 1.6vw, 30px); padding: 6px 14px; text-transform: lowercase; }
+  th, td { border: 1px solid var(--grid); padding: clamp(4px, .6vh, 10px) 6px; text-align: center; font-size: clamp(14px, 1.55vw, 34px); font-variant-numeric: tabular-nums; }
+  thead th { background: var(--head); color: var(--navy); font-size: clamp(12px, 1.2vw, 26px); }
+  th.lab, td.lab { text-align: left; padding-left: 12px; font-weight: 600; width: 13%; }
+  col.c-back { width: 7%; }
+  td.auto { background: var(--auto); font-weight: 700; }
+  tr.hc td.lab, tr.hc td.v { background: var(--input); color: #1F4E79; font-weight: 700; }
+  tr.tgt td { color: #595959; font-style: italic; }
+  tr.prod td.v { font-weight: 700; }
+  td.good { background: var(--good); color: var(--goodT); }
+  td.bad { background: var(--bad); color: var(--badT); }
+  td.na { background: #F2F2F2; }
+  td.avg { background: var(--head); color: var(--navy); font-weight: 800; font-size: clamp(20px, 2.6vw, 56px); }
+  th.now, td.now { outline: 3px solid var(--navy); outline-offset: -3px; }
+  footer { padding: 0 2vw 12px; font-size: 12px; color: var(--mute); }
+  #err { color: var(--badT); padding: 20px 2vw; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CONTROL TOWER</h1>
+  <span id="stamp">ładowanie…</span>
+  <span id="norms"></span>
+</header>
+<div id="err"></div>
+<main id="app"></main>
+<footer>Dane: Power BI (WMS_ORDERS) przez Power Automate, 7× dziennie. Żółte = automat, zielone = headcount wpisany przez lidera w Excelu. Strona odświeża się sama co 2 minuty.</footer>
+<script>
+(function () {
+  var app = document.getElementById('app'), stamp = document.getElementById('stamp'), err = document.getElementById('err'), normsEl = document.getElementById('norms');
+  var AUTO = { picked: 1, posted: 1, open: 1, shipped: 1 };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(v, dec) {
+    if (v === '' || v === null || v === undefined) return '';
+    if (typeof v === 'number') { var p = v.toFixed(dec).split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (p[1] ? ',' + p[1] : ''); }
+    return esc(v);
+  }
+  function slotMin(s) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(s).trim()); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+  function nowCol(hdr) {
+    var d = new Date(), t = d.getHours() * 60 + d.getMinutes() + 25, idx = -1;
+    hdr.forEach(function (h, i) { var m = slotMin(h); if (m !== null && m <= t) idx = i; });
+    return idx;
+  }
+  function render(data) {
+    var norms = data.norms || [];
+    normsEl.textContent = norms.length ? 'normy /os./h: web ' + norms[0] + ' · retail ' + norms[1] : '';
+    var html = '';
+    (data.secs || []).forEach(function (sec, si) {
+      var hdr = sec.hdr || [], cur = nowCol(hdr), norm = norms[si] || 0, n = hdr.length;
+      html += '<div class="sec"><table><caption>' + esc(sec.name) + '</caption><colgroup><col class="c-lab"><col class="c-back">';
+      for (var k = 1; k < n; k++) html += '<col>';
+      html += '</colgroup><thead><tr><th class="lab"></th>';
+      hdr.forEach(function (h, i) { html += '<th' + (i === cur ? ' class="now"' : '') + '>' + esc(h) + '</th>'; });
+      html += '</tr></thead><tbody>';
+      var rows = sec.rows || [], first = true;
+      rows.forEach(function (r) {
+        var lab = String(r[0]), low = lab.toLowerCase(), cls = low === 'headcount' || low === 'headcout' ? 'hc' : low === 'target closed' ? 'tgt' : low.indexOf('prod') === 0 ? 'prod' : '';
+        html += '<tr class="' + cls + '"><td class="lab">' + esc(low === 'headcout' ? 'headcount' : lab) + '</td>';
+        for (var j = 1; j < r.length; j++) {
+          var v = r[j], c = ['v'], col = j - 1;
+          if (col === n - 1) {
+            if (first) { html += '<td class="avg" rowspan="' + rows.length + '">' + fmt(v, 1) + '</td>'; }
+            continue;
+          }
+          if (col === 0) c.push('na');
+          else if (AUTO[low] && v !== '' && v !== null) c.push('auto');
+          if (cls === 'prod' && typeof v === 'number' && norm) c.push(v >= norm ? 'good' : 'bad');
+          if (col === cur) c.push('now');
+          html += '<td class="' + c.join(' ') + '">' + fmt(v, cls === 'prod' ? 1 : 0) + '</td>';
+        }
+        first = false;
+        html += '</tr>';
+      });
+      html += '</tbody></table></div>';
+    });
+    app.innerHTML = html;
+    var gen = data.gen ? new Date(data.gen) : null, age = gen ? (Date.now() - gen.getTime()) / 60000 : 0;
+    stamp.textContent = (data.at || '') + (gen ? '  ·  zapis ' + gen.toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '');
+    stamp.className = age > 240 ? 'stale' : '';
+  }
+  function load() {
+    fetch('data.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) { err.style.display = 'none'; render(d); })
+      .catch(function (e) { err.style.display = 'block'; err.textContent = 'Nie udało się pobrać danych (' + e.message + '). Ponowna próba za 2 min.'; });
+  }
+  load();
+  setInterval(load, 120000);
+})();
+</script>
+</body>
+</html>
