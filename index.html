@@ -6,53 +6,71 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Control Tower – magazyn</title>
 <style>
-  :root { --navy:#1F3864; --head:#D9E1F2; --grid:#C9CED8; --auto:#FFF3B0; --input:#E2EFDA; --good:#C6EFCE; --goodT:#006100; --bad:#FFC7CE; --badT:#9C0006; --bg:#F4F6FA; --ink:#1b1f2a; --mute:#6b7280; }
+  :root { --navy:#1F3864; --grid:#DDE2EA; --bg:#F4F6FA; --ink:#1b1f2a; --mute:#6b7280;
+          --gS:#22A559; --mS:#E09A00; --bS:#E0393E; --nS:#8A94A6;
+          --gC:#C6EFCE; --gT:#006100; --mC:#FFEB9C; --mT:#7A5A00; --bC:#FFC7CE; --bT:#9C0006;
+          --auto:#FFF3B0; --input:#E2EFDA; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
-  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 14px 2vw 6px; }
-  h1 { margin: 0; font-size: clamp(22px, 2.4vw, 44px); color: var(--navy); letter-spacing: .5px; }
-  #stamp { font-size: clamp(13px, 1.1vw, 20px); color: var(--mute); }
-  #stamp.stale { color: var(--badT); font-weight: 600; }
-  #norms { margin-left: auto; font-size: clamp(12px, 1vw, 18px); color: var(--mute); }
-  main { padding: 0 2vw 2vh; }
-  .sec { margin: 10px 0 14px; overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; background: #fff; table-layout: fixed; min-width: 760px; }
-  caption { text-align: left; background: var(--navy); color: #fff; font-weight: 700; font-size: clamp(16px, 1.6vw, 30px); padding: 6px 14px; text-transform: lowercase; }
-  th, td { border: 1px solid var(--grid); padding: clamp(4px, .6vh, 10px) 6px; text-align: center; font-size: clamp(14px, 1.55vw, 34px); font-variant-numeric: tabular-nums; }
-  thead th { background: var(--head); color: var(--navy); font-size: clamp(12px, 1.2vw, 26px); }
-  th.lab, td.lab { text-align: left; padding-left: 12px; font-weight: 600; width: 13%; }
-  col.c-back { width: 7%; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; overflow: hidden; }
+  header { height: 7vh; display: flex; align-items: center; padding: 0 2vw; gap: 2vw; }
+  h1 { margin: 0; font-size: 4vh; color: var(--navy); letter-spacing: .04em; white-space: nowrap; }
+  #stamp { font-size: 2.2vh; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #stamp.stale { color: #fff; background: var(--bS); padding: .4vh 1vw; border-radius: .8vh; font-weight: 700; }
+  #clock { margin-left: auto; font-size: 4.4vh; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
+  main { height: 90vh; display: flex; flex-direction: column; gap: 1.6vh; padding: 0 2vw; }
+  .s { flex: 1; min-height: 0; display: grid; grid-template-columns: 24vw minmax(0, 1fr); background: #fff; border-radius: 1.5vh; overflow: hidden; box-shadow: 0 .4vh 1.5vh rgba(0,0,0,.07); }
+  .st { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; gap: .6vh; padding: 1vh 1vw; }
+  .good .st { background: var(--gS); } .mid .st { background: var(--mS); } .bad .st { background: var(--bS); } .na .st { background: var(--nS); }
+  .st .face { width: 20vh; height: 20vh; }
+  .st .n { font-size: 4.4vh; font-weight: 900; text-transform: uppercase; letter-spacing: .15em; line-height: 1.1; }
+  .st .v { font-size: 6.6vh; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .st .m { font-size: 2.3vh; font-weight: 700; }
+  .st .a { font-size: 1.9vh; opacity: .9; }
+  table { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { border: 1px solid var(--grid); text-align: center; font-size: 3.3vh; font-variant-numeric: tabular-nums; padding: 0 .3vw; white-space: nowrap; overflow: hidden; }
+  thead th { background: var(--navy); color: #fff; font-size: 2.7vh; height: 5vh; }
+  th.l, td.l { text-align: left; padding-left: 1vw; font-size: 2.4vh; font-weight: 600; width: 15%; white-space: normal; line-height: 1.1; }
+  th.bk, td.bk { width: 7%; font-size: 2.4vh; color: var(--mute); }
+  thead th.bk { color: #C9D3E8; font-size: 1.8vh; }
   td.auto { background: var(--auto); font-weight: 700; }
-  tr.hc td.lab, tr.hc td.v { background: var(--input); color: #1F4E79; font-weight: 700; }
+  tr.hc td { background: var(--input); color: #1F4E79; font-weight: 700; }
   tr.tgt td { color: #595959; font-style: italic; }
-  tr.prod td.v { font-weight: 700; }
-  td.good { background: var(--good); color: var(--goodT); }
-  td.bad { background: var(--bad); color: var(--badT); }
-  td.na { background: #F2F2F2; }
-  td.avg { background: var(--head); color: var(--navy); font-weight: 800; font-size: clamp(20px, 2.6vw, 56px); }
-  th.now, td.now { outline: 3px solid var(--navy); outline-offset: -3px; }
-  footer { padding: 0 2vw 12px; font-size: 12px; color: var(--mute); }
-  #err { color: var(--badT); padding: 20px 2vw; display: none; }
+  td.good { background: var(--gC); color: var(--gT); font-weight: 800; }
+  td.mid  { background: var(--mC); color: var(--mT); font-weight: 800; }
+  td.bad  { background: var(--bC); color: var(--bT); font-weight: 800; }
+  td .mf { display: inline-block; width: 3.2vh; height: 3.2vh; vertical-align: -0.5vh; margin-right: .4vw; }
+  th.now, td.now { outline: .5vh solid var(--navy); outline-offset: -.5vh; }
+  footer { height: 3vh; padding: 0 2vw; font-size: 1.5vh; color: var(--mute); display: flex; align-items: center; }
+  #err { position: fixed; left: 2vw; right: 2vw; bottom: 4vh; background: var(--bS); color: #fff; padding: 1.2vh 1vw; border-radius: 1vh; font-size: 2.2vh; display: none; }
+  #empty { font-size: 3vh; color: var(--mute); padding: 4vh 0; }
+  @media (max-aspect-ratio: 4/3) { html, body { overflow: auto; } main { height: auto; } .s { height: 46vh; flex: none; } .s { grid-template-columns: 30vw minmax(0,1fr); } }
 </style>
 </head>
 <body>
 <header>
   <h1>CONTROL TOWER</h1>
   <span id="stamp">ładowanie…</span>
-  <span id="norms"></span>
+  <span id="clock"></span>
 </header>
-<div id="err"></div>
 <main id="app"></main>
-<footer>Dane: Power BI (WMS_ORDERS) przez Power Automate, 7× dziennie. Żółte = automat, zielone = headcount wpisany przez lidera w Excelu. Strona odświeża się sama co 2 minuty.</footer>
+<footer>Buźka: uśmiech ≥ 100% normy · neutralna 90–99% · smutna &lt; 90%. Żółte = dane z systemu (7× dziennie), zielone = headcount z Excela. Strona odświeża się sama co 2 minuty.</footer>
+<div id="err"></div>
 <script>
 (function () {
-  var app = document.getElementById('app'), stamp = document.getElementById('stamp'), err = document.getElementById('err'), normsEl = document.getElementById('norms');
+  var app = document.getElementById('app'), stamp = document.getElementById('stamp'), err = document.getElementById('err'), clock = document.getElementById('clock');
   var AUTO = { picked: 1, posted: 1, open: 1, shipped: 1 };
+  var COL = { good: '#22A559', mid: '#F2A900', bad: '#E0393E', na: '#B8BEC8' };
+  var MSG = { good: 'Super! Powyżej normy', mid: 'Blisko normy – damy radę', bad: 'Poniżej normy – przyspieszamy', na: 'Czekamy na dane' };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fmt(v, dec) {
     if (v === '' || v === null || v === undefined) return '';
     if (typeof v === 'number') { var p = v.toFixed(dec).split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (p[1] ? ',' + p[1] : ''); }
     return esc(v);
+  }
+  function state(v, n) { if (typeof v !== 'number' || v <= 0 || !n) return 'na'; var r = v / n; return r >= 1 ? 'good' : r >= 0.9 ? 'mid' : 'bad'; }
+  function face(s, cls, bg) {
+    var mouth = s === 'good' ? 'M30 62 Q50 82 70 62' : s === 'bad' ? 'M30 74 Q50 56 70 74' : 'M33 68 L67 68';
+    return '<svg class="' + cls + '" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="' + (bg || COL[s]) + '"/><circle cx="35" cy="40" r="6.5" fill="#fff"/><circle cx="65" cy="40" r="6.5" fill="#fff"/><path d="' + mouth + '" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></svg>';
   }
   function slotMin(s) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(s).trim()); return m ? (+m[1]) * 60 + (+m[2]) : null; }
   function nowCol(hdr) {
@@ -60,41 +78,43 @@
     hdr.forEach(function (h, i) { var m = slotMin(h); if (m !== null && m <= t) idx = i; });
     return idx;
   }
+  function tick() { clock.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }); }
   function render(data) {
-    var norms = data.norms || [];
-    normsEl.textContent = norms.length ? 'normy /os./h: web ' + norms[0] + ' · retail ' + norms[1] : '';
-    var html = '';
+    var norms = data.norms || [], html = '';
     (data.secs || []).forEach(function (sec, si) {
-      var hdr = sec.hdr || [], cur = nowCol(hdr), norm = norms[si] || 0, n = hdr.length;
-      html += '<div class="sec"><table><caption>' + esc(sec.name) + '</caption><colgroup><col class="c-lab"><col class="c-back">';
-      for (var k = 1; k < n; k++) html += '<col>';
-      html += '</colgroup><thead><tr><th class="lab"></th>';
-      hdr.forEach(function (h, i) { html += '<th' + (i === cur ? ' class="now"' : '') + '>' + esc(h) + '</th>'; });
+      var hdr = sec.hdr || [], n = hdr.length, cur = nowCol(hdr), norm = norms[si] || 0, rows = sec.rows || [];
+      var prodRow = null, avg = '';
+      rows.forEach(function (r) { if (String(r[0]).toLowerCase().indexOf('prod') === 0) prodRow = r; if (typeof r[n] === 'number' && r[n] > 0) avg = r[n]; });
+      var lastV = '', lastI = -1;
+      if (prodRow) for (var j = 1; j < n; j++) { var x = prodRow[j]; if (typeof x === 'number' && x > 0) { lastV = x; lastI = j - 1; } }
+      var S = state(lastV, norm), unit = /pcs|szt/i.test(prodRow ? prodRow[0] : '') ? 'szt./os./h' : 'zlec./os./h';
+      html += '<section class="s ' + S + '"><div class="st">' + face(S, 'face', 'rgba(255,255,255,.22)') +
+        '<div class="n">' + esc(sec.name) + '</div>' +
+        '<div class="v">' + (lastV !== '' ? fmt(lastV, 1) : '–') + ' / ' + fmt(norm, 0) + '</div>' +
+        '<div class="m">' + MSG[S] + '</div>' +
+        '<div class="a">' + unit + (lastI >= 0 ? ' · godz. ' + esc(hdr[lastI]) : '') + (avg !== '' ? ' · średnio dziś ' + fmt(avg, 1) : '') + '</div></div>';
+      html += '<table><thead><tr><th class="l"></th>';
+      for (var k = 0; k < n - 1; k++) html += '<th class="' + (k === 0 ? 'bk ' : '') + (k === cur ? 'now' : '') + '">' + esc(hdr[k]) + '</th>';
       html += '</tr></thead><tbody>';
-      var rows = sec.rows || [], first = true;
       rows.forEach(function (r) {
-        var lab = String(r[0]), low = lab.toLowerCase(), cls = low === 'headcount' || low === 'headcout' ? 'hc' : low === 'target closed' ? 'tgt' : low.indexOf('prod') === 0 ? 'prod' : '';
-        html += '<tr class="' + cls + '"><td class="lab">' + esc(low === 'headcout' ? 'headcount' : lab) + '</td>';
-        for (var j = 1; j < r.length; j++) {
-          var v = r[j], c = ['v'], col = j - 1;
-          if (col === n - 1) {
-            if (first) { html += '<td class="avg" rowspan="' + rows.length + '">' + fmt(v, 1) + '</td>'; }
-            continue;
-          }
-          if (col === 0) c.push('na');
+        var lab = String(r[0]), low = lab.toLowerCase(), cls = (low === 'headcount' || low === 'headcout') ? 'hc' : low === 'target closed' ? 'tgt' : low.indexOf('prod') === 0 ? 'prod' : '';
+        var shown = low === 'headcout' ? 'headcount' : cls === 'prod' ? 'prod ' + unit : lab;
+        html += '<tr class="' + cls + '"><td class="l">' + esc(shown) + '</td>';
+        for (var j = 1; j < n; j++) {
+          var v = r[j], col = j - 1, c = [], inner = fmt(v, cls === 'prod' ? 1 : 0);
+          if (col === 0) c.push('bk');
           else if (AUTO[low] && v !== '' && v !== null) c.push('auto');
-          if (cls === 'prod' && typeof v === 'number' && norm) c.push(v >= norm ? 'good' : 'bad');
+          if (cls === 'prod' && col > 0 && typeof v === 'number' && v > 0 && norm) { var q = state(v, norm); c.push(q); inner = face(q, 'mf') + inner; }
           if (col === cur) c.push('now');
-          html += '<td class="' + c.join(' ') + '">' + fmt(v, cls === 'prod' ? 1 : 0) + '</td>';
+          html += '<td class="' + c.join(' ') + '">' + inner + '</td>';
         }
-        first = false;
         html += '</tr>';
       });
-      html += '</tbody></table></div>';
+      html += '</tbody></table></section>';
     });
-    app.innerHTML = html;
+    app.innerHTML = html || '<div id="empty">' + esc(data.at || 'Brak danych') + '</div>';
     var gen = data.gen ? new Date(data.gen) : null, age = gen ? (Date.now() - gen.getTime()) / 60000 : 0;
-    stamp.textContent = (data.at || '') + (gen ? '  ·  zapis ' + gen.toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '');
+    stamp.textContent = (age > 240 ? 'DANE NIEAKTUALNE · ' : '') + (data.at || '') + (gen ? '  ·  zapis ' + gen.toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '');
     stamp.className = age > 240 ? 'stale' : '';
   }
   function load() {
@@ -103,8 +123,8 @@
       .then(function (d) { err.style.display = 'none'; render(d); })
       .catch(function (e) { err.style.display = 'block'; err.textContent = 'Nie udało się pobrać danych (' + e.message + '). Ponowna próba za 2 min.'; });
   }
-  load();
-  setInterval(load, 120000);
+  tick(); setInterval(tick, 15000);
+  load(); setInterval(load, 120000);
 })();
 </script>
 </body>
