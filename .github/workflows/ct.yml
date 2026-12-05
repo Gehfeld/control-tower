@@ -1,0 +1,40 @@
+name: control-tower-data
+on:
+  repository_dispatch:
+    types: [ct]
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zapisz dane z Power Automate
+        if: github.event_name == 'repository_dispatch'
+        env:
+          D: ${{ github.event.client_payload.d }}
+        run: |
+          printf '%s' "$D" > data.json
+          python3 -c "import json;json.load(open('data.json'))"
+          git config user.name "control-tower-bot"
+          git config user.email "control-tower-bot@users.noreply.github.com"
+          git add data.json
+          git commit -m "dane $(date -u +%FT%TZ)" || echo "bez zmian"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
