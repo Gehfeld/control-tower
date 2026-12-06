@@ -80,6 +80,19 @@
   }
   function num(v) { return typeof v === 'number' ? v : null; }
   function state(v, n, lo) { if (typeof v !== 'number' || v <= 0 || !n) return 'na'; return v >= n ? 'good' : v >= lo ? 'mid' : 'bad'; }
+  // Wydajność całego dnia = suma zebranych (przyrosty picked) / suma (headcount × godziny) ze wszystkich interwałów.
+  // Mianownik interwału odtwarzamy z Excela: przyrost picked / prod interwału (wielokrotność 0,5 os.·h).
+  function dayProd(pr, pk, n) {
+    var num = 0, den = 0, prev = 0, last = null, li = -1;
+    if (!pr || !pk) return { v: null, last: null, li: -1 };
+    for (var j = 2; j < n; j++) {
+      var p = pk[j], v = pr[j];
+      if (typeof v === 'number' && v > 0) { last = v; li = j - 1;
+        if (typeof p === 'number' && p - prev > 0) { var d = p - prev, q = Math.round(d / v * 2) / 2 || d / v; num += d; den += q; } }
+      if (typeof p === 'number') prev = p;
+    }
+    return { v: den > 0 ? num / den : null, last: last, li: li };
+  }
   function face(s, cls, bg) {
     var mouth = s === 'good' ? 'M30 62 Q50 82 70 62' : s === 'bad' ? 'M30 74 Q50 56 70 74' : 'M33 68 L67 68';
     return '<svg class="' + cls + '" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="' + (bg || COL[s]) + '"/><circle cx="35" cy="40" r="6.5" fill="#fff"/><circle cx="65" cy="40" r="6.5" fill="#fff"/><path d="' + mouth + '" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></svg>';
@@ -107,13 +120,13 @@
       var key = esc(sec.name), isOpen = key in was ? was[key] : si === 0;
       var R = {}, avg = '';
       rows.forEach(function (r) { R[kind(r[0])] = r; if (typeof r[n] === 'number' && r[n] > 0) avg = r[n]; });
-      var prod = lastOf(R.prod, n), S = state(prod.v, norm, lo);
+      var DP = dayProd(R.prod, R.picked, n), prod = { v: DP.v, i: DP.li + 1 }, S = state(prod.v, norm, lo);
       var unit = /pcs|szt/i.test(R.prod ? R.prod[0] : '') ? 'szt./os./h' : 'zlec./os./h';
       html += '<section class="card ' + S + '"><div class="st">' + face(S, 'face', 'rgba(255,255,255,.22)') + '<div>' +
         '<div class="n">' + esc(sec.name) + '</div>' +
         '<div class="v">' + (prod.v !== null ? fmt(prod.v, 1) : '–') + ' / ' + fmt(norm, 0) + '</div>' +
         '<div class="m">' + MSG[S] + '</div>' +
-        '<div class="a">' + unit + (prod.i > 0 ? ' · godz. ' + esc(hdr[prod.i - 1]) : '') + (avg !== '' ? ' · średnio dziś ' + fmt(avg, 1) : '') + '</div></div></div>';
+        '<div class="a">' + unit + ' · cały dzień' + (DP.last !== null ? ' · ostatni interwał (' + esc(hdr[DP.li]) + '): ' + fmt(DP.last, 1) : '') + '</div></div></div>';
 
       // KPI tiles: latest numbers of the day
       var pk = lastOf(R.picked, n), ps = lastOf(R.posted, n), op = lastOf(R.open, n), hc = lastOf(R.hc, n);
