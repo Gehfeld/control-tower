@@ -156,8 +156,12 @@
     stamp.className = age > 240 ? 'stale' : '';
   }
   function load() {
-    fetch('data.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    // Dane czytamy z dwóch miejsc (repo przez raw.githubusercontent.com + kopia na Pages) i bierzemy nowsze,
+    // żeby nieudany deploy GitHub Pages nie zatrzymywał aktualizacji na ekranie.
+    var t = Date.now(), src = ['https://raw.githubusercontent.com/gehfeldlukasz-coder/control-tower/main/data.json?t=' + t, 'data.json?t=' + t];
+    Promise.all(src.map(function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }))
+      .then(function (a) { a = a.filter(function (x) { return x && x.secs; }); if (!a.length) throw new Error('brak połączenia');
+        a.sort(function (p, q) { return new Date(q.gen || 0) - new Date(p.gen || 0); }); return a[0]; })
       .then(function (d) { err.style.display = 'none'; render(d); })
       .catch(function (e) { err.style.display = 'block'; err.textContent = 'Nie udało się pobrać danych (' + e.message + '). Ponowna próba za 2 min.'; });
   }
