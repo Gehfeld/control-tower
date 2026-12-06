@@ -72,6 +72,19 @@
     return esc(v);
   }
   function state(v, n, lo) { if (typeof v !== 'number' || v <= 0 || !n) return 'na'; return v >= n ? 'good' : v >= lo ? 'mid' : 'bad'; }
+  // Wydajność całego dnia = suma zebranych (przyrosty picked) / suma (headcount × godziny) ze wszystkich interwałów.
+  // Mianownik interwału odtwarzamy z Excela: przyrost picked / prod interwału (wielokrotność 0,5 os.·h).
+  function dayProd(pr, pk, n) {
+    var num = 0, den = 0, prev = 0, last = null, li = -1;
+    if (!pr || !pk) return { v: null, last: null, li: -1 };
+    for (var j = 2; j < n; j++) {
+      var p = pk[j], v = pr[j];
+      if (typeof v === 'number' && v > 0) { last = v; li = j - 1;
+        if (typeof p === 'number' && p - prev > 0) { var d = p - prev, q = Math.round(d / v * 2) / 2 || d / v; num += d; den += q; } }
+      if (typeof p === 'number') prev = p;
+    }
+    return { v: den > 0 ? num / den : null, last: last, li: li };
+  }
   function face(s, cls, bg) {
     var mouth = s === 'good' ? 'M30 62 Q50 82 70 62' : s === 'bad' ? 'M30 74 Q50 56 70 74' : 'M33 68 L67 68';
     return '<svg class="' + cls + '" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="' + (bg || COL[s]) + '"/><circle cx="35" cy="40" r="6.5" fill="#fff"/><circle cx="65" cy="40" r="6.5" fill="#fff"/><path d="' + mouth + '" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></svg>';
@@ -89,14 +102,13 @@
       var hdr = sec.hdr || [], n = hdr.length, cur = nowCol(hdr), norm = norms[si] || 0, rows = sec.rows || [], lo = /retail/i.test(sec.name) ? 230 : norm * 0.9;
       var prodRow = null, avg = '';
       rows.forEach(function (r) { if (String(r[0]).toLowerCase().indexOf('prod') === 0) prodRow = r; if (typeof r[n] === 'number' && r[n] > 0) avg = r[n]; });
-      var lastV = '', lastI = -1;
-      if (prodRow) for (var j = 1; j < n; j++) { var x = prodRow[j]; if (typeof x === 'number' && x > 0) { lastV = x; lastI = j - 1; } }
+      var DP = dayProd(prodRow, rows.filter(function (r) { return String(r[0]).toLowerCase() === 'picked'; })[0], n), lastV = DP.v !== null ? DP.v : '', lastI = DP.li;
       var S = state(lastV, norm, lo), unit = /pcs|szt/i.test(prodRow ? prodRow[0] : '') ? 'szt./os./h' : 'zlec./os./h';
       html += '<section class="s ' + S + '"><div class="st">' + face(S, 'face', 'rgba(255,255,255,.22)') +
         '<div class="n">' + esc(sec.name) + '</div>' +
         '<div class="v">' + (lastV !== '' ? fmt(lastV, 1) : '–') + ' / ' + fmt(norm, 0) + '</div>' +
         '<div class="m">' + MSG[S] + '</div>' +
-        '<div class="a">' + unit + (lastI >= 0 ? ' · godz. ' + esc(hdr[lastI]) : '') + (avg !== '' ? ' · średnio dziś ' + fmt(avg, 1) : '') + '</div></div>';
+        '<div class="a">' + unit + ' · cały dzień' + (DP.last !== null ? ' · ostatni interwał (' + esc(hdr[lastI]) + '): ' + fmt(DP.last, 1) : '') + '</div></div>';
       html += '<table><thead><tr><th class="l"></th>';
       for (var k = 0; k < n - 1; k++) html += '<th class="' + (k === 0 ? 'bk ' : '') + (k === cur ? 'now' : '') + '">' + esc(hdr[k]) + '</th>';
       html += '</tr></thead><tbody>';
