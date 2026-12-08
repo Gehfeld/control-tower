@@ -36,5 +36,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      # Publikacja na Pages bywa zawodna po stronie GitHub ("Deployment failed", "No artifacts").
+      # Dane i tak trafiaja na ekran z repo (raw.githubusercontent.com), wiec blad publikacji nie oznacza bledu przebiegu.
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Odczekaj przed ponowna proba
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        continue-on-error: true
         uses: actions/deploy-pages@v4
