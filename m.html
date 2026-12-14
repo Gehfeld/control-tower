@@ -129,7 +129,7 @@
         '<div class="a">' + unit + ' · cały dzień' + (DP.last !== null ? ' · ostatni interwał (' + esc(hdr[DP.li]) + '): ' + fmt(DP.last, 1) : '') + '</div></div></div>';
 
       // KPI tiles: latest numbers of the day
-      var pk = lastOf(R.picked, n), ps = lastOf(R.posted, n), op = lastOf(R.open, n), hc = lastOf(R.hc, n);
+      var pk = lastOf(R.picked, n), ps = lastOf(R.posted, n), op = lastOf(R.open, n), hc = (function () { var j = cur + 1, v = R.hc && cur >= 0 ? R.hc[j] : null; return { v: typeof v === 'number' ? v : null, i: cur >= 0 ? j : -1 }; })(); // headcount z biezacej godziny (jak na TV), nie ostatni wpis w wierszu
       var tgt = R.tgt && pk.i > 0 ? num(R.tgt[pk.i]) : null;
       var pct = tgt ? Math.round(pk.v / tgt * 100) : null;
       function tile(label, v, sub, bar) {
