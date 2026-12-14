@@ -1,7 +1,7 @@
 name: control-tower-data
 on:
   repository_dispatch:
-    types: [ct]
+    types: [ct, cthc]
   workflow_dispatch:
   push:
     branches: [main]
@@ -20,25 +20,31 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # ct   = pelna aktualizacja z Power BI (7x dziennie, z publikacja strony)
+      # cthc = szybka aktualizacja co 15 min (headcount z Excela) - tylko zapis data.json, bez publikacji strony
       - name: Zapisz dane z Power Automate
         if: github.event_name == 'repository_dispatch'
         env:
           D: ${{ github.event.client_payload.d }}
         run: |
-          printf '%s' "$D" > data.json
-          python3 -c "import json;json.load(open('data.json'))"
           git config user.name "control-tower-bot"
           git config user.email "control-tower-bot@users.noreply.github.com"
+          git fetch origin main && git reset --hard origin/main
+          printf '%s' "$D" > data.json
+          python3 -c "import json;json.load(open('data.json'))"
           git add data.json
-          git commit -m "dane $(date -u +%FT%TZ)" || echo "bez zmian"
+          git commit -m "dane $(date -u +%FT%TZ) ${{ github.event.action }}" || echo "bez zmian"
           git push
       - uses: actions/configure-pages@v5
+        if: github.event.action != 'cthc'
       - uses: actions/upload-pages-artifact@v3
+        if: github.event.action != 'cthc'
         with:
           path: .
       # Publikacja na Pages bywa zawodna po stronie GitHub ("Deployment failed", "No artifacts").
       # Dane i tak trafiaja na ekran z repo (raw.githubusercontent.com), wiec blad publikacji nie oznacza bledu przebiegu.
       - id: deployment
+        if: github.event.action != 'cthc'
         continue-on-error: true
         uses: actions/deploy-pages@v4
       - name: Odczekaj przed ponowna proba
